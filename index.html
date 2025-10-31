@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Surprise 🎁 — Pour toi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff6fb;
+    --bg2:#fffaf2;
+    --rose:#ff6b9a;
+    --rose-2:#ff95bd;
+    --gold:#e6b85c;
+    --text:#2b2230;
+    --card:#ffffffcc;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Poppins",system-ui,Arial;
+    background: radial-gradient(circle at 10% 20%, #fff2f6 0%, var(--bg1) 30%), linear-gradient(180deg,var(--bg2) 0%, #fff 100%);
+    color:var(--text);
+    overflow-x:hidden;
+  }
+
+  /* overlay (cadeau) */
+  .overlay{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,240,245,0.78));
+    z-index:999;
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .gift-card{
+    width:min(760px,94%);
+    background:linear-gradient(180deg,#fff,#fff8fb);
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 30px 60px rgba(200,120,150,0.14);
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .ribbon{
+    position:absolute;left:50%;top:6%;transform:translateX(-50%);
+    width:220px;height:44px;background:linear-gradient(90deg,var(--rose),var(--rose-2));
+    border-radius:10px;
+    box-shadow:0 8px 20px rgba(255,100,150,0.12);
+    color:white;font-weight:700;padding-top:10px;font-size:1.05rem;
+  }
+  .open-btn{
+    margin-top:20px;
+    background:linear-gradient(180deg,var(--rose),var(--rose-2));
+    color:white;border:none;padding:12px 20px;border-radius:12px;
+    font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(255,100,150,0.18);
+    transition:transform .12s ease;
+  }
+  .open-btn:active{transform:scale(.98)}
+
+  /* main content */
+  .wrap{max-width:1000px;margin:40px auto;padding:26px}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,250,0.9));
+    border-radius:18px;padding:36px;box-shadow:0 30px 60px rgba(50,20,40,0.06);position:relative;
+    overflow:hidden;
+  }
+
+  h1{
+    font-family:"Playfair Display",serif;font-size:2.6rem;margin:0;color:var(--rose);
+    text-align:center;letter-spacing:0.4px;
+  }
+  .subtitle{color:#6b5166;margin-top:6px;font-weight:500;text-align:center}
+
+  .content{
+    display:grid;grid-template-columns:1fr 360px;gap:26px;margin-top:22px;align-items:start;
+  }
+
+  .text{
+    background:var(--card);padding:20px;border-radius:14px;line-height:1.8;font-size:1.1rem;color:#4a3947;
+  }
+
+  .side{
+    display:flex;flex-direction:column;gap:14px;
+  }
+
+  /* cake + gift visual */
+  .box{
+    background:linear-gradient(180deg,#fff,#fffefc);padding:16px;border-radius:14px;box-shadow:0 10px 30px rgba(200,120,150,0.06);
+    display:flex;flex-direction:column;gap:12px;align-items:center;
+  }
+  .cake{
+    width:220px;height:160px;border-radius:12px;position:relative;overflow:visible;
+  }
+  .candle{position:absolute;left:50%;transform:translateX(-50%);top:-8px;width:8px;height:30px;background:linear-gradient(180deg,#fff7c8,#ffd86a);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+  .flame{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:12px;height:20px;border-radius:50% 50% 40% 40%;background:linear-gradient(180deg,#ffd66b,#ff8a6b);filter:drop-shadow(0 2px 6px rgba(255,140,120,0.5))}
+  .cake-base{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:88%;height:110px;background:linear-gradient(180deg,#ffdfe8,#ffbfd2);border-radius:12px;border:6px solid #fff7f9;box-shadow:0 8px 20px rgba(200,80,130,0.08)}
+  .sprinkles{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:70%;height:12px;display:flex;justify-content:space-around;gap:3px}
+  .sprinkles span{width:8px;height:8px;border-radius:3px;background:var(--gold);display:inline-block;box-shadow:0 2px 4px rgba(0,0,0,0.06)}
+
+  /* confetti canvas sits over whole */
+  #confetti {position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:550}
+
+  /* ribbons falling */
+  .ribbon-strip{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:500;overflow:hidden}
+  .ribbon-el{position:absolute;width:10px;height:140px;background:linear-gradient(180deg,var(--rose),var(--rose-2));opacity:0.9;border-radius:6px;transform:rotate(15deg);animation:fallRibbon 6s linear infinite}
+  @keyframes fallRibbon{0%{transform:translateY(-200px) rotate(-10deg)}100%{transform:translateY(120vh) rotate(30deg)}}
+
+  /* signature highlight */
+  .signature{margin-top:18px;font-weight:700;color:var(--rose);font-size:1.05rem;text-align:right}
+
+  /* responsive adjustments */
+  @media (max-width:920px){
+    .content{grid-template-columns:1fr;}
+    .side{order:2;}
+    .text{order:1; padding: 20px;}
+    h1{font-size:2.2rem;}
+    .gift-card{padding:18px;}
+    .open-btn{padding:10px 14px;}
+  }
+  @media (max-width:480px){
+    .wrap{padding:20px;}
+    h1{font-size:1.8rem;}
+    .card{padding:20px;}
+    .text{font-size:1rem;}
+    .side{order:1; text-align:center;}
+    .box{width:100%; padding:14px;}
+    .open-btn{font-size:1rem;padding:10px 16px;}
+    .signature{text-align:center;}
+  }
+</style>
+
+</head>
+<body>
+
+<!-- confetti canvas -->
+<canvas id="confetti"></canvas>
+<!-- ribbon layer -->
+<div class="ribbon-strip" id="ribbons"></div>
+
+<!-- initial overlay "cadeau" -->
+<div class="overlay" id="overlay">
+  <div class="gift-card" role="dialog" aria-label="Ouvre ton cadeau">
+    <div class="ribbon">Surprise spéciale 🎁</div>
+    <div style="margin-top:18px">
+      <h2 style="font-family:'Playfair Display',serif;margin:6px 0;color:var(--rose)">Une surprise rien que pour toi</h2>
+      <p style="color:#6b5166;margin:0 8px">Clique sur le bouton pour ouvrir ton cadeau — souffle un peu, puis profite.</p>
+      <button class="open-btn" id="openBtn">Ouvrir le cadeau 🎁</button>
+    </div>
+    <div style="font-size:.85rem;color:#a07a94;margin-top:12px">Musique douce et animations activées quand tu ouvres.</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card" id="mainCard" aria-live="polite">
+    <div class="sparkle" aria-hidden="true"></div>
+    <h1>💐 Un message du cœur 💖</h1>
+    <div class="subtitle">Pour toi, avec fierté, amour et confiance.</div>
+
+    <div class="content">
+      <div class="text" id="mainText">
+        <p>
+          Aujourd'hui, c'est un jour spécial, c'est TA journée. Avant que tout le monde ne le fasse, je veux que tu saches à quel point je suis fier de toi.
+          Je vois la personne que tu deviens chaque jour. Ta force, ta persévérance, ton sourire même quand tout semble difficile. Tu affrontes tous les défis
+          avec un courage impressionnant, et ça, c'est vraiment inspirant.
+        </p>
+
+        <p>
+          Ces derniers mois, tu as été constamment sous pression avec le bac qui approche, mais tu n'as jamais lâché. Même quand les révisions te semblent interminables
+          et que la fatigue commence à te peser, tu t’accroches. Tu trouves toujours une raison de continuer, et je suis émerveillé par ta capacité à rester motivée,
+          à garder espoir, à garder ton calme. C’est incroyable de te voir rester aussi déterminée, même lorsque tout autour de toi semble vouloir te ralentir.
+        </p>
+
+        <p>
+          J'espère que tu réalises à quel point tu es déjà une gagnante, peu importe l'issue de tes examens. Parce qu'au fond, ce n'est pas la note qui définit qui tu es.
+          Ce qui compte, c'est ton travail acharné, ta capacité à persévérer, ta résilience face aux moments d'incertitude. Tu as montré, encore et encore, que tu as
+          cette force intérieure qui ne faiblit jamais. Peu importe ce qui se passe, tu as déjà accompli quelque chose de magnifique : tu t’es donnée à fond, tu as tout donné.
+        </p>
+
+        <p>
+          Parfois, la vie nous teste, nous pousse à nos limites, et c'est dans ces moments-là que l'on découvre notre vraie force. Mais je suis certain que tu vas
+          franchir chaque étape avec succès, même si ça demande du temps et de la patience. Parce que tu as cette capacité unique à te relever chaque fois que tu tombes.
+          C’est ta plus grande force, et c’est ce qui fait de toi une personne exceptionnelle. Je suis certain que tu réussiras à surmonter toutes les épreuves qui se dressent
+          sur ton chemin.
+        </p>
+
+        <p>
+          Prends le temps de respirer, de t’accorder des pauses quand tu en as besoin. Il est important de se rappeler que chaque petit pas, chaque révision, chaque moment
+          de doute surmonté, compte. Ce sont ces petites victoires qui, au final, mènent à la grande réussite. Et tout ce que tu fais, tout ce que tu donnes, est remarqué.
+          Ta famille te soutient, tes amis sont derrière toi, et moi je suis là, à chaque étape pour te rappeler à quel point tu es précieuse et unique.
+        </p>
+
+        <p>
+          Si jamais tu ressens la pression, rappelle-toi que tu n'es pas seule. Nous croyons tous en toi, et même si les choses semblent difficiles, garde cette conviction en toi :
+          tu as déjà accompli des choses incroyables et tu continues à avancer. Le bac n’est qu’une étape, mais ta force et ton caractère t’accompagneront bien au-delà de cela.
+        </p>
+
+        <p>
+          Prends chaque jour comme une opportunité d'apprendre, de grandir, et de profiter du moment présent. Ne laisse pas les doutes t'envahir, ne laisse pas la peur de l’échec
+          te freiner. L’avenir t’appartient, et il est rempli de possibilités infinies. Je crois en toi plus que jamais, et je sais que tu es prête à briller dans tout ce que
+          tu entreprendras.
+        </p>
+
+        <p>
+          Alors, aujourd'hui, souffle, profite de ta journée. Laisse-toi entourer par les gens qui t'aiment, et sache que tu mérites tout le bonheur du monde. Joyeux anniversaire
+          encore une fois. Je suis tellement fier de toi et je t’admire profondément.
+        </p>
+
+        <p class="signature">Avec tout mon amour, <br><strong>Ton cousin qui t’admire — Cheikh 💜</strong></p>
+      </div>
+
+      <div class="side">
+        <div class="box" aria-hidden="true">
+          <!-- cake visual -->
+          <div class="cake" role="img" aria-label="Gâteau d'anniversaire">
+            <div class="flame" id="flame"></div>
+            <div class="candle"></div>
+            <div class="sprinkles" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="cake-base"></div>
+          </div>
+          <div style="font-weight:600;color:#6b5166">Joyeux anniversaire 🎉</div>
+          <div style="font-size:.95rem;color:#7a5a6b">Un petit cadeau virtuel pour te motiver avant le grand jour.</div>
+        </div>
+
+        <div class="box" style="text-align:center">
+          <div style="font-weight:700;color:var(--rose);font-size:1.05rem">Petit rituel</div>
+          <div style="font-size:.95rem;color:#6b5166">Avant chaque session, prends 30 secondes pour respirer profondément — ferme les yeux et pense à ta victoire.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- audio (autoplay on user interaction) -->
+<audio id="bgMusic" loop preload="auto">
+  <!-- Musique libre (Pixabay) — si bloquée, le son démarrera après la 1re interaction -->
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8fbe6ce54d.mp3?filename=soft-piano-music-14304.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* Helper: start sequence on click */
+const overlay = document.getElementById('overlay');
+const openBtn = document.getElementById('openBtn');
+const confettiCanvas = document.getElementById('confetti');
+const ribbonsLayer = document.getElementById('ribbons');
+const bgMusic = document.getElementById('bgMusic');
+const mainCard = document.getElementById('mainCard');
+
+openBtn.addEventListener('click', () => {
+  // play music (may require user gesture — click qualifies)
+  bgMusic.play().catch(()=>{});
+  // create ribbons
+  spawnRibbons(8);
+  // launch confetti burst
+  burstConfetti(140);
+  // animate overlay out
+  overlay.classList.add('fade-out');
+  setTimeout(()=>overlay.style.display='none', 600);
+  // add glow class
+  document.documentElement.classList.add('opened');
+});
+
+/* Confetti (canvas) */
+const ctx = confettiCanvas.getContext('2d');
+function resizeCanvas(){ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+let confettis = [];
+function burstConfetti(n){
+  for(let i=0;i<n;i++){
+    confettis.push({
+      x: innerWidth/2 + (Math.random()-0.5)*200,
+      y: innerHeight/2 + (Math.random()-0.5)*60,
+      vx: (Math.random()-0.5)*8,
+      vy: (Math.random()*-8)-2,
+      size: 6+Math.random()*10,
+      rot: Math.random()*360,
+      vr: (Math.random()-0.5)*12,
+      color: randomColor()
+    });
+  }
+  // allow them to fall for a while
+  setTimeout(()=>{ confettis = confettis.concat([]) }, 3500);
+}
+function randomColor(){
+  const palette = ['#ffd166','#ff8fab','#ffd4e1','#ffb6d5','#ffd7a8','#fff3b0'];
+  return palette[Math.floor(Math.random()*palette.length)];
+}
+function updateConfetti(){
+  ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  for(let i=confettis.length-1;i>=0;i--){
+    const p = confettis[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.rot += p.vr;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+    ctx.fillStyle = p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    ctx.restore();
+    if(p.y > confettiCanvas.height + 60) confettis.splice(i,1);
+  }
+  requestAnimationFrame(updateConfetti);
+}
+updateConfetti();
+
+/* Ribbons */
+function spawnRibbons(count=6){
+  for(let i=0;i<count;i++){
+    const r = document.createElement('div');
+    r.className = 'ribbon-el';
+    r.style.left = (Math.random()*100) + 'vw';
+    r.style.top = (-Math.random()*200 - 60) + 'px';
+    r.style.animationDuration = (4 + Math.random()*4) + 's';
+    r.style.transform = 'rotate(' + (Math.random()*60 - 20) + 'deg)';
+    ribbonsLayer.appendChild(r);
+    // remove after animation cycle to avoid DOM clutter
+    setTimeout(()=>r.remove(), 9000);
+  }
+}
+
+/* subtle repeat confetti over time */
+setInterval(()=>{ burstConfetti(20); }, 9000);
+
+/* small flame flicker on cake */
+const flame = document.getElementById('flame');
+let flameScale = 1;
+setInterval(()=> {
+  flameScale = 1 + (Math.random()*0.16 - 0.08);
+  flame.style.transform = 'translateX(-50%) scale(' + flameScale + ')';
+}, 250);
+
+/* Accessibility: keyboard open with Enter/Space */
+openBtn.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' || e.key === ' ') { openBtn.click(); }
+});
+
+/* Prevent accidental horizontal scroll on small screens (fix earlier issue) */
+document.documentElement.style.overflowX = 'hidden';
+</script>
+</body>
+</html>
